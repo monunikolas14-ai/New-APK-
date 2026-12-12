@@ -33,10 +33,6 @@ android {
     }
 }
 
-dependencies {
-    implementation 'androidx.appcompat:appcompat:1.7.0'
-}
-
 tasks.register('copyWebAssets', Copy) {
     from(rootProject.projectDir) {
         include 'index.html'
