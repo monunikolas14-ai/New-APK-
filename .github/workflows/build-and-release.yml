@@ -35,13 +35,13 @@ jobs:
       - name: Sign release APK
         run: |
           STORE_PASSWORD="$(openssl rand -hex 24)"
-          KEY_PASSWORD="$(openssl rand -hex 24)"
           KEY_ALIAS="wise-russia"
+          APK_VERSION="${GITHUB_REF_NAME#v}"
           keytool -genkeypair \
             -keystore "$RUNNER_TEMP/release.keystore" \
             -storetype PKCS12 \
             -storepass "$STORE_PASSWORD" \
-            -keypass "$KEY_PASSWORD" \
+            -keypass "$STORE_PASSWORD" \
             -alias "$KEY_ALIAS" \
             -keyalg RSA \
             -keysize 3072 \
@@ -54,17 +54,17 @@ jobs:
             --ks "$RUNNER_TEMP/release.keystore" \
             --ks-key-alias "$KEY_ALIAS" \
             --ks-pass "pass:$STORE_PASSWORD" \
-            --key-pass "pass:$KEY_PASSWORD" \
-            --out app/build/outputs/apk/release/wise-russia-v${{ github.ref_name }}.apk \
+            --key-pass "pass:$STORE_PASSWORD" \
+            --out "app/build/outputs/apk/release/wise-russia-v${APK_VERSION}.apk" \
             app/build/outputs/apk/release/app-release-unsigned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose \
-            app/build/outputs/apk/release/wise-russia-v${{ github.ref_name }}.apk
+            "app/build/outputs/apk/release/wise-russia-v${APK_VERSION}.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: wise-russia-apk
-          path: app/build/outputs/apk/release/wise-russia-v${{ github.ref_name }}.apk
+          path: app/build/outputs/apk/release/wise-russia-v*.apk
 
       - name: Publish GitHub release
         if: startsWith(github.ref, 'refs/tags/')
@@ -72,6 +72,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" \
-            app/build/outputs/apk/release/wise-russia-v${{ github.ref_name }}.apk \
+            app/build/outputs/apk/release/wise-russia-v*.apk \
             --title "WISE RUSSIA ${GITHUB_REF_NAME}" \
             --generate-notes
